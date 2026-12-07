@@ -34,6 +34,11 @@ function CakeList() {
   return (
     <>
       <h2>Torták listája</h2>
+      {
+        cakes.map((cake) => (
+            <p>{cake.name}</p>
+        ))
+      }
     </>
   );
 }
