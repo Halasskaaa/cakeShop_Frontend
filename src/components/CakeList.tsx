@@ -3,6 +3,10 @@ import { useEffect, useState, type SubmitEvent } from "react";
 function CakeList() {
   type CakeType = "chocolate" | "drummer" | "strawberry";
 
+  interface ValidationError {
+    message:string[]
+  }
+
   interface Cake {
     id: number;
     name: string;
@@ -47,6 +51,13 @@ function CakeList() {
     adatLekeres();
   }, []);
 
+  if(error) {
+    return <><p>{error}</p></>
+  }
+  if (loading) {
+    return <><p>Folyamatban van az adatok letöltése</p></>
+  }
+
   const adatFelvetel = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFormError("");
@@ -72,6 +83,10 @@ function CakeList() {
         },
         body: JSON.stringify(newCake),
       })
+      if (response.status===400) {
+        const hibauzenet : ValidationError = await response.json();
+        throw new Error(hibauzenet.message.join("; "))
+      }
       if(!response.ok) {
         throw new Error("Hiba történt a torta mentésekor!")
       }
@@ -84,7 +99,7 @@ function CakeList() {
       setFajta("chocolate");
       setLactoseFree(false);
     } catch (error) {
-      error instanceof Error ? error.message : "Ismeretlen hiba történt!"
+      setFormError(error instanceof Error ? error.message : "Ismeretlen hiba történt!")
     }
   }
 
